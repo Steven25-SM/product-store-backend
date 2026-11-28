@@ -37,19 +37,44 @@ const runSeed = async () => {
   const adminPassword = process.env.ADMIN_PASSWORD;
 
   if (adminEmail && adminPassword) {
-    const adminRole = await Role.findOne({ where: { nombre: 'ADMIN' } });
-    const existe = await User.findOne({ where: { email: adminEmail } });
+  const adminRole = await Role.findOne({
+    where: { nombre: 'ADMIN' }
+  });
 
-    if (!existe) {
-      await User.create({
-        nombre: 'Administrador',
-        email: adminEmail,
-        password: await bcrypt.hash(adminPassword, 10),
-        RoleId: adminRole.id
-      });
-      console.log('Usuario ADMIN creado:', adminEmail);
-    }
+  const existe = await User.findOne({
+    where: { email: adminEmail }
+  });
+
+  if (!existe) {
+    await User.create({
+      nombre: 'Administrador',
+      email: adminEmail,
+      password: await bcrypt.hash(adminPassword, 10),
+      RoleId: adminRole.id
+    });
+
+    console.log('Usuario ADMIN creado:', adminEmail);
+  } } else {
+  const passwordCorrecta = await bcrypt.compare(
+    adminPassword,
+    existe.password
+  );
+
+  if (!passwordCorrecta) {
+    await existe.update({
+      password: await bcrypt.hash(adminPassword, 10),
+      RoleId: adminRole.id
+    });
+
+    console.log('Contraseña ADMIN actualizada');
+  } else {
+    await existe.update({
+      RoleId: adminRole.id
+    });
+
+    console.log('ADMIN verificado correctamente');
   }
+}
 
   // 3) Categorías
   for (const nombre of CATEGORIAS) {
